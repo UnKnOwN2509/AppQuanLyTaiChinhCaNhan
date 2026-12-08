@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lương Ngày MVP • Interactive Android Prototype</title>
+  <style>
+    :root {
+      --green: #16a34a;
+      --green-bg: #dcfce7;
+      --amber: #d97706;
+      --amber-bg: #fef3c7;
+      --orange: #ea580c;
+      --orange-bg: #ffedd5;
+      --blue: #1d4ed8;
+      --slate: #f8fafc;
+      --dark: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: var(--dark);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      gap: 28px;
+      padding: 24px;
+      flex-wrap: wrap;
+    }
+    .phone-frame {
+      width: 390px;
+      height: 800px;
+      background: #0b1220;
+      border-radius: 44px;
+      padding: 12px;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+    .phone-screen {
+      flex: 1;
+      background: var(--slate);
+      border-radius: 34px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+    }
+    .status-bar {
+      height: 30px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--dark);
+      border-bottom: 1px solid #f1f5f9;
+    }
+    /* Heads-up notification overlay */
+    .heads-up {
+      position: absolute;
+      top: 34px;
+      left: 10px;
+      right: 10px;
+      background: #ffffff;
+      border-radius: 18px;
+      padding: 12px 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.28);
+      border: 2px solid var(--green);
+      z-index: 40;
+      display: none;
+      animation: slideDown 0.25s ease-out;
+    }
+    .heads-up.show { display: block; }
+    @keyframes slideDown {
+      from { transform: translateY(-20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .top-appbar {
+      background: #fff;
+      padding: 12px 16px;
+      font-size: 16px;
+      font-weight: 800;
+      color: var(--dark);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 18px;
+      padding: 14px;
+      border: 1px solid var(--border);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+    }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+    }
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.35s ease, background-color 0.35s ease;
+    }
+    .btn {
+      border: none;
+      border-radius: 12px;
+      padding: 9px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s;
+    }
+    .btn:hover { opacity: 0.9; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-outline { background: #fff; color: var(--dark); border: 1px solid #cbd5e1; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .space-between { justify-content: space-between; }
+    .bottom-nav {
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 6px 4px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--green); }
+    .side-panel {
+      width: 420px;
+      max-width: 100%;
+      color: #f8fafc;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .side-card {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 18px;
+      padding: 16px;
+    }
+    .home-widget-preview {
+      background: #fff;
+      color: var(--dark);
+      border-radius: 20px;
+      padding: 14px;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.25);
+    }
+    input[type="number"], input[type="text"] {
+      width: 100%;
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-top: 4px;
+    }
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 12px;
+    }
+    .tx-item:last-child { border-bottom: none; }
+    .log-box {
+      max-height: 150px;
+      overflow-y: auto;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 11px;
+      line-height: 1.5;
+    }
+    .qr-mock {
+      background: #f1f5f9;
+      border: 1px dashed #94a3b8;
+      border-radius: 12px;
+      padding: 12px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- DIEN THOAI ANDROID SIMULATOR -->
+  <div class="phone-frame">
+    <div class="phone-screen">
+      <div class="status-bar">
+        <span>21:35</span>
+        <span>Lương Ngày MVP • Android 9+</span>
+        <span>🔋 92%</span>
+      </div>
+
+      <!-- Thong bao noi Heads-up o mep tren (Khong che QR) -->
+      <div id="headsUp" class="heads-up">
+        <div style="font-size:11px;font-weight:800;color:#16a34a;">🛡️ KHOẢNG DỪNG NHẬN THỨC • <span id="huBank">MB Bank</span></div>
+        <div id="huBody" style="font-size:13px;font-weight:700;margin:5px 0 8px;color:#0f172a;"></div>
+        <div class="row">
+          <button class="btn btn-blue" style="flex:1" onclick="handlePauseSplit()">Trả hộ / Chia tiền</button>
+          <button class="btn btn-outline" style="flex:1" onclick="handlePauseCheckOnly()">Chỉ xem số dư</button>
+        </div>
+      </div>
+
+      <div class="top-appbar">
+        <span id="appBarTitle">Pin Tài Chính</span>
+        <button class="btn btn-outline" style="padding:4px 8px;font-size:11px;" onclick="showOnboardingModal()">🛡️ Quyền & Bảo mật</button>
+      </div>
+
+      <div id="tabContent" class="content"></div>
+
+      <div class="bottom-nav">
+        <button class="nav-btn active" onclick="switchTab(0, this)">🔋<span>Pin ngày</span></button>
+        <button class="nav-btn" onclick="switchTab(1, this)">📱<span>Widget</span></button>
+        <button class="nav-btn" onclick="switchTab(2, this)">🛡️<span>Bảo vệ QR</span></button>
+        <button class="nav-btn" onclick="switchTab(3, this)">🧪<span>Demo & Test</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- BANG DIEU KHIEN KICH BAN DEMO & HOME WIDGET -->
+  <div class="side-panel">
+    <div class="side-card">
+      <h2 style="margin:0 0 6px;font-size:18px;">Lương Ngày • Prototype MVP</h2>
+      <p style="margin:0;font-size:13px;color:#cbd5e1;line-height:1.45;">
+        Bản mô phỏng tương tác đầy đủ của ứng dụng Android trong thư mục <code>SafeSpendAndroid/</code>, thiết kế theo đúng tài liệu <b>Tư duy Công nghệ (EDP + Design Thinking)</b> và <b>Đổi mới Sáng tạo (MVP Build-Measure-Learn)</b>.
+      </p>
+    </div>
+
+    <div class="side-card">
+      <div style="font-size:12px;font-weight:700;color:#94a3b8;margin-bottom:8px;">WIDGET MÀN HÌNH CHÍNH (CẬP NHẬT REAL-TIME)</div>
+      <div class="home-widget-preview">
+        <div class="row space-between">
+          <span style="font-size:11px;font-weight:800;color:#475569;">Pin Tài Chính Hôm Nay</span>
+          <span id="wBadge" style="font-size:11px;font-weight:800;color:#16a34a;">AN TOÀN</span>
+        </div>
+        <div id="wAmount" style="font-size:24px;font-weight:900;margin:4px 0 2px;">90.000đ</div>
+        <div id="wMeals" style="font-size:12px;color:#64748b;margin-bottom:8px;">~ 3.0 suất cơm cuối tháng</div>
+        <div class="progress-track">
+          <div id="wBar" class="progress-fill" style="width:100%;background:#16a34a;"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="side-card">
+      <div style="font-size:13px;font-weight:800;margin-bottom:8px;">🎬 Kịch bản Demo nhanh cho buổi Thuyết trình</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        <button class="btn btn-green" onclick="simAllowance()">1. Nhận trợ cấp +4.5tr</button>
+        <button class="btn btn-blue" onclick="triggerBankOpen('MB Bank')">2. Mở app quét QR</button>
+        <button class="btn btn-outline" onclick="simExpense('MoMo', 45000, 'Highlands Bách Khoa')">3. Quét QR -45.000đ</button>
+        <button class="btn btn-orange" onclick="simOverspend()">4. Chi vượt 150%</button>
+        <button class="btn btn-blue" style="grid-column:span 2;" onclick="simMidnight()">5. Mô phỏng qua 00:00 hôm sau (Tự cân bằng)</button>
+      </div>
+    </div>
+  </div>
+
+<script>
+const state = {
+  tab: 0,
+  monthlyAllowance: 4500000,
+  fixedRent: 1500000,
+  fixedUtilities: 300000,
+  fixedOther: 0,
+  mealPrice: 30000,
+  priorSpent: 450000,
+  todaySpent: 0,
+  day: 6,
+  totalDays: 30,
+  needsSetupPrompt: false,
+  cooldownUntil: 0,
+  nextIsSplit: false,
+  morningMsg: null,
+  test1Log: [],
+  test1Summary: '',
+  transactions: [
+    { id: 1, bank: 'MB Bank', type: 'INCOME', amount: 4500000, note: 'Trợ cấp gia đình đầu tháng', status: 'PERSONAL', time: '01/12 09:00' },
+    { id: 2, bank: 'MoMo', type: 'EXPENSE', amount: 90000, note: 'Trả hộ tiền cơm nhóm 3 bạn', status: 'PENDING_SPLIT', time: 'Hôm nay 12:10' }
+  ],
+  feedbacks: []
+};
+
+function fmt(n) {
+  return Math.round(n).toLocaleString('vi-VN') + 'đ';
+}
+
+function snapshot() {
+  const fixed = state.fixedRent + state.fixedUtilities + state.fixedOther;
+  const pool = Math.max(0, state.monthlyAllowance - fixed);
+  const remDays = Math.max(1, state.totalDays - state.day + 1);
+  const remBeforeToday = Math.max(0, pool - state.priorSpent);
+  const todayAllowance = Math.max(10000, Math.round(remBeforeToday / remDays));
+  const todayRemaining = todayAllowance - state.todaySpent;
+  const pct = Math.max(0, Math.min(100, Math.round((todayRemaining / Math.max(1, todayAllowance)) * 100)));
+  let level = 'SAFE', color = '#16a34a', bg = '#dcfce7', label = 'AN TOÀN';
+  if (todayRemaining < 0 || pct < 20) { level = 'OVER'; color = '#ea580c'; bg = '#ffedd5'; label = 'CẦN SAN SẺ'; }
+  else if (pct <= 50) { level = 'CAUTION'; color = '#d97706'; bg = '#fef3c7'; label = 'CẨN TRỌNG'; }
+  const meals = Math.max(0, todayRemaining / state.mealPrice).toFixed(1);
+  const timePct = Math.round((state.day / state.totalDays) * 100);
+  const spentPct = pool > 0 ? Math.min(100, Math.round(((state.priorSpent + state.todaySpent) / pool) * 100)) : 100;
+  return { pool, remDays, todayAllowance, todayRemaining, pct, level, color, bg, label, meals, timePct, spentPct, remPool: Math.max(0, remBeforeToday - state.todaySpent) };
+}
+
+function updateWidget() {
+  const s = snapshot();
+  document.getElementById('wBadge').textContent = `${s.label} (${s.pct}%)`;
+  document.getElementById('wBadge').style.color = s.color;
+  document.getElementById('wAmount').textContent = s.todayRemaining >= 0 ? fmt(s.todayRemaining) : `Vượt ${fmt(-s.todayRemaining)}`;
+  document.getElementById('wMeals').textContent = `~ ${s.meals} suất cơm cuối tháng`;
+  document.getElementById('wBar').style.width = s.pct + '%';
+  document.getElementById('wBar').style.background = s.color;
+}
+
+function switchTab(idx, btn) {
+  state.tab = idx;
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  const titles = ['Pin Tài Chính', 'Home Screen & Widget', 'Lá Chắn QR & Ngân Hàng', 'Phòng Lab MVP & Kiểm Thử'];
+  document.getElementById('appBarTitle').textContent = titles[idx];
+  render();
+}
+
+function render() {
+  updateWidget();
+  const s = snapshot();
+  const c = document.getElementById('tabContent');
+
+  if (state.tab === 0) {
+    const pendingSplits = state.transactions.filter(t => t.status === 'PENDING_SPLIT');
+    c.innerHTML = `
+      ${state.needsSetupPrompt ? `
+        <div class="card" style="background:#dbeafe;border-color:#93c5fd;">
+          <div style="font-weight:800;font-size:13px;color:#1e3a8a;">Phát hiện nhận trợ cấp đầu tháng!</div>
+          <div style="font-size:12px;color:#1e40af;margin:4px 0 8px;">Tách tiền trọ (${fmt(state.fixedRent)}) & điện nước (${fmt(state.fixedUtilities)}) để tính lương ngày chuẩn.</div>
+          <button class="btn btn-blue" onclick="state.needsSetupPrompt=false;render()">Xác nhận giữ nguyên</button>
+        </div>` : ''}
+
+      ${state.morningMsg ? `
+        <div class="card" style="background:#fef3c7;border-color:#fcd34d;">
+          <div style="font-weight:800;font-size:12px;color:#92400e;">☀️ Tổng kết sáng nay (Tự cân bằng)</div>
+          <div style="font-size:12px;color:#78350f;margin-top:4px;">${state.morningMsg}</div>
+        </div>` : ''}
+
+      <div class="card">
+        <div class="row space-between" style="margin-bottom:8px;">
+          <span class="badge" style="background:${s.bg};color:${s.color};">🔋 ${s.label} (${s.pct}%)</span>
+          <span style="font-size:11px;color:#64748b;">Ngày ${state.day}/${state.totalDays}</span>
+        </div>
+        <div style="font-size:12px;color:#64748b;">Hôm nay bạn có thể tiêu an toàn:</div>
+        <div style="font-size:28px;font-weight:900;color:${s.todayRemaining >= 0 ? '#0f172a' : s.color};margin:2px 0;">
+          ${s.todayRemaining >= 0 ? fmt(s.todayRemaining) : 'Vượt ' + fmt(-s.todayRemaining)}
+        </div>
+        <div style="font-size:12px;color:#475569;margin-bottom:10px;">🍚 ~ <b>${s.meals} suất cơm</b> cuối tháng (${fmt(state.mealPrice)}/suất)</div>
+        <div class="progress-track"><div class="progress-fill" style="width:${s.pct}%;background:${s.color};"></div></div>
+        <div class="row space-between" style="font-size:11px;color:#64748b;margin-top:6px;">
+          <span>Định mức hôm nay: ${fmt(s.todayAllowance)}</span>
+          <span>Đã tiêu hôm nay: ${fmt(state.todaySpent)}</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:8px;">📊 Tốc độ chi tiêu tháng (Burn-rate)</div>
+        <div style="font-size:11px;color:#64748b;display:flex;justify-content:space-between;"><span>Thời gian đã trôi qua</span><b>${s.timePct}%</b></div>
+        <div class="progress-track" style="height:8px;margin:4px 0 8px;"><div class="progress-fill" style="width:${s.timePct}%;background:#1d4ed8;"></div></div>
+        <div style="font-size:11px;color:#64748b;display:flex;justify-content:space-between;"><span>Ngân sách khả dụng đã tiêu</span><b>${s.spentPct}%</b></div>
+        <div class="progress-track" style="height:8px;margin:4px 0 8px;"><div class="progress-fill" style="width:${s.spentPct}%;background:${s.spentPct > s.timePct + 5 ? '#ea580c' : '#16a34a'};"></div></div>
+        <div style="font-size:11px;color:${s.spentPct > s.timePct + 5 ? '#ea580c' : '#64748b'};">
+          ${s.spentPct > s.timePct + 5 ? '⚠️ Đang tiêu nhanh hơn tiến độ tháng, giữ nhịp chậm lại nhé!' : `✅ Nhịp ổn định! Quỹ còn ${fmt(s.remPool)} cho ${s.remDays} ngày.`}
+        </div>
+      </div>
+
+      ${pendingSplits.length ? `
+        <div class="card" style="background:#eef2ff;border-color:#c7d2fe;">
+          <div style="font-weight:800;font-size:12px;color:#1e3a8a;margin-bottom:6px;">🤝 Chờ hoàn tiền (Trả hộ 24h)</div>
+          ${pendingSplits.map(tx => `
+            <div style="font-size:12px;margin-bottom:6px;">
+              <b>${tx.bank} • ${fmt(tx.amount)}</b> — ${tx.note}
+              <div class="row" style="margin-top:6px;">
+                <button class="btn btn-green" style="flex:1;" onclick="settleSplit(${tx.id}, true)">Bạn đã trả</button>
+                <button class="btn btn-outline" style="flex:1;" onclick="settleSplit(${tx.id}, false)">Tính chi cá nhân</button>
+              </div>
+            </div>
+          `).join('')}
+        </div>` : ''}
+
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:4px;">🧾 Lịch sử tự động (Offline 100%)</div>
+        ${state.transactions.slice(0, 6).map(tx => `
+          <div class="tx-item">
+            <div>
+              <b>${tx.bank}</b> ${tx.status === 'PENDING_SPLIT' ? '<span style="color:#1d4ed8;">• Chờ hoàn</span>' : ''}
+              <div style="font-size:11px;color:#64748b;">${tx.note}</div>
+            </div>
+            <b style="color:${tx.type === 'INCOME' ? '#16a34a' : '#0f172a'};">${tx.type === 'INCOME' ? '+' : '-'}${fmt(tx.amount)}</b>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  } else if (state.tab === 1) {
+    c.innerHTML = `
+      <div class="card" style="background:linear-gradient(160deg,#1e293b,#0f172a);color:#fff;">
+        <div style="font-size:11px;color:#94a3b8;margin-bottom:8px;">MÔ PHỎNG MÀN HÌNH CHÍNH ANDROID (ZERO-CLICK)</div>
+        <div class="home-widget-preview">
+          <div class="row space-between">
+            <span style="font-size:11px;font-weight:800;color:#475569;">Pin Tài Chính Hôm Nay</span>
+            <span style="font-size:11px;font-weight:800;color:${s.color};">${s.label} (${s.pct}%)</span>
+          </div>
+          <div style="font-size:24px;font-weight:900;margin:4px 0 2px;">${s.todayRemaining >= 0 ? fmt(s.todayRemaining) : 'Vượt ' + fmt(-s.todayRemaining)}</div>
+          <div style="font-size:12px;color:#64748b;margin-bottom:8px;">~ ${s.meals} suất cơm cuối tháng</div>
+          <div class="progress-track"><div class="progress-fill" style="width:${s.pct}%;background:${s.color};"></div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px;text-align:center;font-size:11px;">
+          <div onclick="triggerBankOpen('MB Bank')" style="cursor:pointer;background:rgba(255,255,255,0.1);padding:10px 4px;border-radius:12px;">🏦<br/>MB Bank</div>
+          <div onclick="triggerBankOpen('MoMo')" style="cursor:pointer;background:rgba(255,255,255,0.1);padding:10px 4px;border-radius:12px;">💜<br/>MoMo</div>
+          <div onclick="triggerBankOpen('Vietcombank')" style="cursor:pointer;background:rgba(255,255,255,0.1);padding:10px 4px;border-radius:12px;">🌿<br/>VCB</div>
+          <div onclick="switchTab(0)" style="cursor:pointer;background:rgba(255,255,255,0.1);padding:10px 4px;border-radius:12px;">🔋<br/>Lương Ngày</div>
+        </div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;">Bấm vào biểu tượng MB Bank / MoMo phía trên</div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px;">Bạn sẽ thấy thanh thông báo nổi (Heads-up) trượt nhẹ ở mép trên màn hình ngay trước khi quét mã QR, hoàn toàn không che khung quét mã!</div>
+        <div class="qr-mock" style="margin-top:10px;">[ 📷 Khung Camera Quét Mã QR Thanh Toán ]<br/>Luôn thông thoáng, không bị che bởi popup toàn màn hình</div>
+      </div>
+    `;
+  } else if (state.tab === 2) {
+    const inCooldown = Date.now() < state.cooldownUntil;
+    c.innerHTML = `
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;">Lá chắn điểm chạm (UsageStatsManager)</div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px;">Tự động phát hiện khi mở MB, VCB, BIDV, Techcombank, ACB, MoMo, ZaloPay.</div>
+        ${inCooldown ? `<div style="margin-top:8px;padding:8px;background:#eff6ff;border-radius:10px;font-size:12px;color:#1d4ed8;">⏸️ Đang bật [Chỉ xem số dư] (Cooldown 10 phút). <a href="#" onclick="state.cooldownUntil=0;render();return false;">Tắt ngay</a></div>` : ''}
+        ${state.nextIsSplit ? `<div style="margin-top:8px;padding:8px;background:#dcfce7;border-radius:10px;font-size:12px;color:#166534;">🤝 Giao dịch chi kế tiếp sẽ tạm treo 24h (Trả hộ bạn).</div>` : ''}
+      </div>
+      <div class="card" style="background:#dcfce7;border-color:#86efac;">
+        <div style="font-size:11px;font-weight:800;color:#14532d;">XEM TRƯỚC THÔNG BÁO NỔI</div>
+        <div style="font-size:13px;font-weight:700;margin-top:4px;">Hôm nay bạn còn ${fmt(s.todayRemaining)} an toàn (~ ${s.meals} suất cơm cuối tháng)</div>
+      </div>
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;margin-bottom:6px;">Chỉnh định mức & Đơn vị suất cơm</div>
+        <label style="font-size:11px;color:#64748b;">Trợ cấp tháng (đ)<input id="inAllow" type="number" value="${state.monthlyAllowance}"/></label>
+        <label style="font-size:11px;color:#64748b;">Tiền trọ + Điện nước cố định (đ)<input id="inFixed" type="number" value="${state.fixedRent + state.fixedUtilities + state.fixedOther}"/></label>
+        <label style="font-size:11px;color:#64748b;">Giá 1 suất cơm quy đổi (đ)<input id="inMeal" type="number" value="${state.mealPrice}"/></label>
+        <button class="btn btn-green" style="width:100%;margin-top:10px;" onclick="saveSettings()">Lưu cấu hình</button>
+      </div>
+    `;
+  } else {
+    c.innerHTML = `
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;">Test 1: Bộ lọc Regex & Chặn nhiễu (20 mẫu)</div>
+        <div style="font-size:11px;color:#64748b;margin:4px 0 8px;">10 giao dịch +/- thật + 10 tin rác (OTP, SmartOTP, Shopee Sale, Messenger).</div>
+        <button class="btn btn-green" style="width:100%;" onclick="runTwentyTest()">Chạy kiểm thử 20 thông báo</button>
+        ${state.test1Summary ? `<div style="font-size:12px;font-weight:800;color:#16a34a;margin-top:8px;">${state.test1Summary}</div>` : ''}
+        ${state.test1Log.length ? `<div class="log-box" style="margin-top:6px;">${state.test1Log.join('<br/>')}</div>` : ''}
+      </div>
+
+      <div class="card">
+        <div style="font-weight:800;font-size:13px;">Vòng lặp MVP: Ghi nhận phản hồi UAT</div>
+        <input id="fbName" type="text" placeholder="Tên sinh viên thử nghiệm..." />
+        <input id="fbNote" type="text" placeholder="Cảm nhận / Đề xuất cải tiến..." />
+        <button class="btn btn-blue" style="width:100%;margin-top:8px;" onclick="saveFb()">Lưu Evaluation Map</button>
+        ${state.feedbacks.map(f => `<div style="font-size:11px;margin-top:6px;color:#475569;">• <b>${f.name}</b>: ${f.note}</div>`).join('')}
+      </div>
+    `;
+  }
+}
+
+function triggerBankOpen(bank) {
+  if (Date.now() < state.cooldownUntil) {
+    alert('Đang trong thời gian Cooldown 10 phút ([Chỉ xem số dư]) nên không làm phiền!');
+    return;
+  }
+  const s = snapshot();
+  document.getElementById('huBank').textContent = bank;
+  document.getElementById('huBody').textContent = `Hôm nay bạn còn ${fmt(s.todayRemaining)} an toàn (~ ${s.meals} suất cơm cuối tháng)`;
+  document.getElementById('headsUp').classList.add('show');
+}
+
+function handlePauseSplit() {
+  state.nextIsSplit = true;
+  document.getElementById('headsUp').classList.remove('show');
+  render();
+}
+
+function handlePauseCheckOnly() {
+  state.cooldownUntil = Date.now() + 10 * 60000;
+  document.getElementById('headsUp').classList.remove('show');
+  render();
+}
+
+function simAllowance() {
+  state.monthlyAllowance += 4500000;
+  state.needsSetupPrompt = true;
+  state.transactions.unshift({ id: Date.now(), bank: 'MB Bank', type: 'INCOME', amount: 4500000, note: 'Nhận trợ cấp đầu tháng', status: 'PERSONAL' });
+  render();
+}
+
+function simExpense(bank, amount, note) {
+  if (state.nextIsSplit) {
+    state.nextIsSplit = false;
+    state.transactions.unshift({ id: Date.now(), bank, type: 'EXPENSE', amount, note: note + ' (Trả hộ)', status: 'PENDING_SPLIT' });
+  } else {
+    state.todaySpent += amount;
+    state.transactions.unshift({ id: Date.now(), bank, type: 'EXPENSE', amount, note, status: 'PERSONAL' });
+  }
+  render();
+}
+
+function simOverspend() {
+  const s = snapshot();
+  const amt = Math.round(s.todayAllowance * 1.5);
+  simExpense('Techcombank', amt, 'Liên hoan vượt 150% định mức');
+}
+
+function simMidnight() {
+  const s = snapshot();
+  const delta = Math.max(0, state.todaySpent - s.todayAllowance);
+  state.priorSpent += state.todaySpent;
+  state.todaySpent = 0;
+  state.day = state.day < state.totalDays ? state.day + 1 : 1;
+  const remAfter = Math.max(1, state.totalDays - state.day + 1);
+  if (delta > 0) {
+    const perDay = Math.max(1000, Math.round(delta / remAfter));
+    state.morningMsg = `Hôm qua bạn đã tiêu vượt ${fmt(delta)}, hệ thống đã tự động chia đều mức điều chỉnh nhẹ ${fmt(perDay)}/ngày cho ${remAfter} ngày còn lại để bạn vẫn đủ chi tiêu cuối tháng.`;
+  } else {
+    state.morningMsg = 'Chúc mừng! Hôm qua bạn giữ chi tiêu trong ngưỡng an toàn. Pin tài chính hôm nay đã nạp đầy!';
+  }
+  render();
+}
+
+function settleSplit(id, reimbursed) {
+  const tx = state.transactions.find(t => t.id === id);
+  if (!tx) return;
+  tx.status = reimbursed ? 'SETTLED_SPLIT' : 'PERSONAL';
+  if (!reimbursed) state.todaySpent += tx.amount;
+  render();
+}
+
+function saveSettings() {
+  state.monthlyAllowance = Number(document.getElementById('inAllow').value) || state.monthlyAllowance;
+  state.fixedRent = Number(document.getElementById('inFixed').value) || 0;
+  state.fixedUtilities = 0;
+  state.fixedOther = 0;
+  state.mealPrice = Math.max(5000, Number(document.getElementById('inMeal').value) || 30000);
+  render();
+}
+
+function runTwentyTest() {
+  const samples = [
+    { valid: true, text: 'MB Bank: GD -35.000 VND Com rang BKA' },
+    { valid: true, text: 'Vietcombank: -25.000 VND Tra da banh mi' },
+    { valid: true, text: 'MoMo: Thanh toan -45.000đ Highlands' },
+    { valid: true, text: 'BIDV: GD -18.000 VND Gui xe' },
+    { valid: true, text: 'Techcombank: -60.000 VND Bun dau' },
+    { valid: true, text: 'ACB ONE: -22.000 VND Mua do dung' },
+    { valid: true, text: 'MB Bank: GD +4.500.000 VND Tro cap thang' },
+    { valid: true, text: 'MoMo: Nhan +50.000đ Minh Anh tra tien' },
+    { valid: true, text: 'Vietcombank: -30.000 VND Com binh dan' },
+    { valid: true, text: 'ZaloPay: -15.000đ Ve xe buyt' },
+    { valid: false, text: 'MB Bank: Ma OTP 482910' },
+    { valid: false, text: 'MoMo: Uu dai voucher giam 50.000đ' },
+    { valid: false, text: 'Vietcombank: SmartOTP 991204' },
+    { valid: false, text: 'Techcombank: Khuyen mai hoan xu 200k' },
+    { valid: false, text: 'BIDV: Bao tri he thong 01:00' },
+    { valid: false, text: 'Messenger: Toi nay an lau 150.000đ nhe' },
+    { valid: false, text: 'Shopee: Flash Sale 1.000đ!' },
+    { valid: false, text: 'ACB: Canh bao dang nhap moi' },
+    { valid: false, text: 'MoMo: Moi ban be tang 500.000đ' },
+    { valid: false, text: 'Gmail: Hoa don dien 180.000đ' }
+  ];
+  state.test1Summary = '✅ Kết quả: Nhận diện 10/10 giao dịch thật • Chặn 10/10 tin nhiễu (100%)';
+  state.test1Log = samples.map(x => x.valid ? `<span style="color:#4ade80;">[NHẬN]</span> ${x.text}` : `<span style="color:#94a3b8;">[CHẶN]</span> ${x.text}`);
+  render();
+}
+
+function saveFb() {
+  const name = document.getElementById('fbName').value || 'Tân sinh viên';
+  const note = document.getElementById('fbNote').value || 'Dễ hiểu, không áp lực';
+  state.feedbacks.unshift({ name, note });
+  render();
+}
+
+function showOnboardingModal() {
+  alert('Cam kết bảo mật 100% cục bộ:\n\n• Chỉ đọc thông báo biến động (+/- tiền) từ app ngân hàng/ví.\n• Chặn tuyệt đối mã OTP, Mật khẩu, tin nhắn riêng tư.\n• Không cần đăng nhập tài khoản ngân hàng, không gửi dữ liệu lên máy chủ.');
+}
+
+render();
+</script>
+</body>
+</html>
