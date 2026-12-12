@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- Can thiep diem cham khi mo app ngan hang -->
+    <uses-permission
+        android:name="android.permission.PACKAGE_USAGE_STATS"
+        tools:ignore="ProtectedPermissions" />
+    <!-- Thong bao noi Heads-up (Android 13+) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Dich vu chay nen nhe theo doi app ngan hang -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_DATA_SYNC" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <application
+        android:name=".LuongNgayApp"
+        android:allowBackup="false"
+        android:icon="@drawable/ic_launcher_shield"
+        android:label="@string/app_name"
+        android:roundIcon="@drawable/ic_launcher_shield"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.LuongNgayMVP">
+
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:theme="@style/Theme.LuongNgayMVP">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- Khoi 1: Doc thong bao bien dong so du cuc bo (khong gui du lieu ra ngoai) -->
+        <service
+            android:name=".service.BankNotificationListenerService"
+            android:exported="true"
+            android:label="@string/notification_listener_label"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <!-- Khoi 3: Theo doi su kien mo app ngan hang/vi dien tu bang UsageStatsManager -->
+        <service
+            android:name=".service.BankAppMonitorService"
+            android:exported="false"
+            android:foregroundServiceType="dataSync" />
+
+        <!-- Khoi 2: Widget Pin Tai Chinh ngoai man hinh chinh -->
+        <receiver
+            android:name=".widget.FinancialBatteryWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="com.tdcn.luongngay.ACTION_REFRESH_WIDGET" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/financial_battery_widget_info" />
+        </receiver>
+
+        <!-- Khoi 3: Xu ly 2 nut nhanh [Tra ho / Chia tien] va [Chi xem so du] -->
+        <receiver
+            android:name=".receiver.PauseActionReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="com.tdcn.luongngay.ACTION_SPLIT_BILL" />
+                <action android:name="com.tdcn.luongngay.ACTION_JUST_CHECK_BALANCE" />
+                <action android:name="com.tdcn.luongngay.ACTION_AVOID_IMPULSE" />
+            </intent-filter>
+        </receiver>
+
+    </application>
+
+</manifest>
